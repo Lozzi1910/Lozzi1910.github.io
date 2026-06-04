@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Tools · 中文社交媒体自动化</title>
+<meta name="description" content="Douyin-mcp & WeChat-mcp — Open-source MCP tools for Chinese social media automation. DM automation, WeChat messaging.">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-hover: #1c2333;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-glow: rgba(88,166,255,.15);
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --max-width: 1100px;
+    --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Utilities ── */
+  .container { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  .badge-green { background: rgba(63,185,80,.15); color: var(--green); }
+  .badge-blue  { background: var(--accent-glow); color: var(--accent); }
+  .badge-orange{ background: rgba(210,153,34,.15); color: var(--orange); }
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: .5rem;
+    letter-spacing: -.3px;
+  }
+  .section-sub {
+    color: var(--text-dim);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .lang-block { margin-bottom: .25rem; }
+  .lang-block:last-child { margin-bottom: 0; }
+  .lang-en { color: var(--text-dim); font-size: .92em; }
+
+  /* ── Header ── */
+  header {
+    padding: 40px 0 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    background: linear-gradient(135deg,var(--accent),var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p { color: var(--text-dim); margin-top: 8px; font-size: 1.1rem; }
+
+  /* ── Language Toggle ── */
+  .lang-toggle-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 20px 0 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 3px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .lang-toggle-wrap button {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: .85rem;
+    font-weight: 500;
+    padding: 6px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .lang-toggle-wrap button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .lang-toggle-wrap button:not(.active):hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 60px 0;
+    text-align: center;
+  }
+  .hero h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -.3px;
+  }
+
+  /* ── Project Cards ── */
+  .projects { padding: 0 0 60px; }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 700px) {
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .project-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--accent-glow);
+  }
+  .project-card h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .project-card .badge { margin-top: 6px; }
+  .project-card p { margin: 12px 0; }
+  .project-card .features { margin: 12px 0 16px; padding-left: 20px; }
+  .project-card .features li {
+    margin-bottom: 4px;
+    color: var(--text-dim);
+  }
+  .project-card .features li::marker { color: var(--green); }
+  .project-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: .88rem;
+    font-weight: 600;
+    transition: .2s;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .btn:hover { background: var(--border); text-decoration: none; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #4c96e8; }
+  .btn-green {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .btn-green:hover { background: #36a84d; }
+  .btn-icon { font-size: 1rem; }
+
+  /* ── Unique Value ── */
+  .uvp {
+    padding: 50px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    background: var(--surface);
+  }
+  .uvp-block {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .uvp-block .big-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .uvp-block h3 { font-size: 1.5rem; font-weight: 700; }
+  .uvp-block p { color: var(--text-dim); margin-top: 8px; }
+
+  /* ── Pricing ── */
+  .pricing { padding: 60px 0; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+  .pricing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    transition: border-color .2s, transform .2s;
+  }
+  .pricing-card.featured {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--accent-glow);
+    transform: scale(1.03);
+  }
+  .pricing-card h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .pricing-card .price {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 12px 0 4px;
+  }
+  .pricing-card .price-sub {
+    color: var(--text-dim);
+    font-size: .85rem;
+    margin-bottom: 16px;
+  }
+  .pricing-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .pricing-card ul li {
+    padding: 4px 0;
+    font-size: .9rem;
+    color: var(--text-dim);
+  }
+  .pricing-card ul li::before {
+    content: "✓ ";
+    color: var(--green);
+    font-weight: 700;
+  }
+  .pricing-card .btn { margin-top: 8px; width: 100%; justify-content: center; }
+
+  /* ── Sponsor ── */
+  .sponsor {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    background: var(--surface);
+  }
+  .sponsor-logos {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 24px 0 16px;
+  }
+  .sponsor-logos a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-weight: 600;
+    transition: .2s;
+  }
+  .sponsor-logos a:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .sponsor-logos .sponsor-icon { font-size: 1.4rem; }
+
+  /* ── Footer ── */
+  footer {
+    padding: 30px 0;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: .85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Language Visibility ── */
+  body.lang-cn .lang-en { display: none; }
+  body.lang-en .lang-cn { display: none; }
+  body.lang-both .lang-cn,
+  body.lang-both .lang-en { display: inline; }
+  body.lang-both .lang-block { margin-bottom: .6rem; }
+  body.lang-both .lang-block:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body lang-cn>
+
+<!-- ──────── HEADER ──────── -->
+<header>
+  <div class="container">
+    <h1>MCP Tools</h1>
+    <p>
+      <span class="lang-cn">开源的中国社交媒体自动化工具集</span>
+      <span class="lang-en">Open-Source Chinese Social Media Automation Tools</span>
+    </p>
+    <div class="lang-toggle-wrap" role="tablist" aria-label="Language toggle">
+      <button data-lang="cn" class="active">中文</button>
+      <button data-lang="both">双语 Bilingual</button>
+      <button data-lang="en">English</button>
+    </div>
+  </div>
+</header>
+
+<!-- ──────── HERO ──────── -->
+<section class="hero">
+  <div class="container">
+    <h2>
+      <span class="lang-cn">基于 MCP 协议的社交平台自动化</span>
+      <span class="lang-en">Social Platform Automation via MCP Protocol</span>
+    </h2>
+    <p style="max-width:640px;margin:0 auto;color:var(--text-dim);">
+      <span class="lang-cn">通过 Model Context Protocol，让 AI 助手直接操控抖音和微信。自动发送消息、管理私信、自动化工作流。</span>
+      <span class="lang-en">Give your AI assistant direct control over Douyin and WeChat via the Model Context Protocol. Automate DMs, messages, and workflows.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ──────── PROJECTS ──────── -->
+<section class="projects">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="lang-cn">项目</span>
+      <span class="lang-en">Projects</span>
+    </h2>
+    <p class="section-sub">
+      <span class="lang-cn">两个强大的 MCP 工具，轻松驾驭中国主流社交平台</span>
+      <span class="lang-en">Two powerful MCP tools for the major Chinese social platforms</span>
+    </p>
+
+    <div class="projects-grid">
+      <!-- Douyin-mcp -->
+      <div class="project-card">
+        <h3>🎵 Douyin-mcp</h3>
+        <span class="badge badge-green">
+          <span class="lang-cn">独有 · DM 自动化</span>
+          <span class="lang-en">Unique · DM Automation</span>
+        </span>
+        <p>
+          <span class="lang-cn">抖音私信自动化工具。市场上唯一支持抖音 DM 操作的 MCP 服务器——其他同类仅做视频下载。</span>
+          <span class="lang-en">Douyin DM automation tool. The only MCP server on the market that handles Douyin DMs — competitors only do video downloading.</span>
+        </p>
+        <ul class="features">
+          <li>
+            <span class="lang-cn">自动发送 &amp; 接收私信</span>
+            <span class="lang-en">Auto send &amp; receive DMs</span>
+          </li>
+          <li>
+            <span class="lang-cn">AI 驱动的工作流集成</span>
+            <span class="lang-en">AI-driven workflow integration</span>
+          </li>
+          <li>
+            <span class="lang-cn">MCP 协议原生支持</span>
+            <span class="lang-en">Native MCP protocol support</span>
+          </li>
+        </ul>
+        <div class="project-links">
+          <a href="https://github.com/Lozzi1910/Douyin-mcp" target="_blank" rel="noopener" class="btn">
+            <span class="btn-icon">⎇</span> GitHub
+          </a>
+          <a href="https://github.com/Lozzi1910/Douyin-mcp/stargazers" target="_blank" rel="noopener" class="btn">
+            <span class="btn-icon">★</span>
+            <span class="lang-cn">星标</span>
+            <span class="lang-en">Star</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- WeChat-mcp -->
+      <div class="project-card">
+        <h3>💬 WeChat-mcp</h3>
+        <span class="badge badge-blue">MCP</span>
+        <p>
+          <span class="lang-cn">微信消息自动化工具。通过 MCP 协议让 AI 助手直接操控微信，发送消息、管理联系人、自动化沟通流程。</span>
+          <span class="lang-en">WeChat message automation. Give your AI agent direct control over WeChat — send messages, manage contacts, automate communication.</span>
+        </p>
+        <ul class="features">
+          <li>
+            <span class="lang-cn">自动发送消息</span>
+            <span class="lang-en">Auto send messages</span>
+          </li>
+          <li>
+            <span class="lang-cn">联系人管理</span>
+            <span class="lang-en">Contact management</span>
+          </li>
+          <li>
+            <span class="lang-cn">与 AI 工作流无缝集成</span>
+            <span class="lang-en">Seamless AI workflow integration</span>
+          </li>
+        </ul>
+        <div class="project-links">
+          <a href="https://github.com/Lozzi1910/WeChat-mcp" target="_blank" rel="noopener" class="btn">
+            <span class="btn-icon">⎇</span> GitHub
+          </a>
+          <a href="https://github.com/Lozzi1910/WeChat-mcp/stargazers" target="_blank" rel="noopener" class="btn">
+            <span class="btn-icon">★</span>
+            <span class="lang-cn">星标</span>
+            <span class="lang-en">Star</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────── UNIQUE VALUE ──────── -->
+<section class="uvp">
+  <div class="container uvp-block">
+    <div class="big-icon">🔑</div>
+    <h3>
+      <span class="lang-cn">市场上唯一的抖音 DM MCP 工具</span>
+      <span class="lang-en">The Only Douyin DM MCP Tool on the Market</span>
+    </h3>
+    <p>
+      <span class="lang-cn">现有竞品只做视频下载，<strong>Douyin-mcp</strong> 是唯一支持私信（DM）自动化操作的 MCP 服务器。配合 <strong>WeChat-mcp</strong>，覆盖中国两大社交平台的消息自动化需求。</span>
+      <span class="lang-en">Existing competitors only download videos. <strong>Douyin-mcp</strong> is the only MCP server offering DM automation. Paired with <strong>WeChat-mcp</strong>, you cover messaging automation on China's two largest social platforms.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ──────── PRICING ──────── -->
+<section class="pricing">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="lang-cn">许可 &amp; 价格</span>
+      <span class="lang-en">Licensing &amp; Pricing</span>
+    </h2>
+    <p class="section-sub">
+      <span class="lang-cn">AGPL-3.0 开源，商用需另购许可</span>
+      <span class="lang-en">AGPL-3.0 open source. Commercial use requires a separate license.</span>
+    </p>
+    <div class="pricing-grid">
+      <!-- Open Source -->
+      <div class="pricing-card">
+        <h4>
+          <span class="lang-cn">开源版</span>
+          <span class="lang-en">Open Source</span>
+        </h4>
+        <p class="lang-cn" style="color:var(--text-dim);font-size:.85rem;">个人 &amp; 学习</p>
+        <p class="lang-en" style="color:var(--text-dim);font-size:.85rem;">Personal &amp; Learning</p>
+        <div class="price">$0</div>
+        <p class="price-sub">
+          <span class="lang-cn">永久免费</span>
+          <span class="lang-en">Forever free</span>
+        </p>
+        <ul>
+          <li>
+            <span class="lang-cn">AGPL-3.0 许可</span>
+            <span class="lang-en">AGPL-3.0 license</span>
+          </li>
+          <li>
+            <span class="lang-cn">全部源代码</span>
+            <span class="lang-en">Full source code</span>
+          </li>
+          <li>
+            <span class="lang-cn">社区支持</span>
+            <span class="lang-en">Community support</span>
+          </li>
+          <li>
+            <span class="lang-cn">GitHub Issues</span>
+            <span class="lang-en">GitHub Issues</span>
+          </li>
+        </ul>
+        <a href="https://github.com/Lozzi1910/Douyin-mcp" target="_blank" rel="noopener" class="btn">
+          <span lang-cn>查看源码</span>
+          <span lang-en>View Source</span>
+        </a>
+      </div>
+
+      <!-- Commercial Single -->
+      <div class="pricing-card featured">
+        <h4>
+          <span class="lang-cn">商业许可</span>
+          <span class="lang-en">Commercial License</span>
+        </h4>
+        <p class="lang-cn" style="color:var(--text-dim);font-size:.85rem;">单个项目</p>
+        <p class="lang-en" style="color:var(--text-dim);font-size:.85rem;">Single Project</p>
+        <div class="price">
+          <span class="lang-cn">联系咨询</span>
+          <span class="lang-en">Contact Us</span>
+        </div>
+        <p class="price-sub">
+          <span class="lang-cn">一次性付费</span>
+          <span class="lang-en">One-time payment</span>
+        </p>
+        <ul>
+          <li>
+            <span class="lang-cn">商用许可</span>
+            <span class="lang-en">Commercial use</span>
+          </li>
+          <li>
+            <span class="lang-cn">专有代码集成</span>
+            <span class="lang-en">Proprietary integration</span>
+          </li>
+          <li>
+            <span class="lang-cn">优先支持</span>
+            <span class="lang-en">Priority support</span>
+          </li>
+          <li>
+            <span class="lang-cn">无强制开源</span>
+            <span class="lang-en">No forced open-source</span>
+          </li>
+        </ul>
+        <a href="https://github.com/Lozzi1910" target="_blank" rel="noopener" class="btn btn-primary">
+          <span class="lang-cn">获取许可 →</span>
+          <span class="lang-en">Get License →</span>
+        </a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="pricing-card">
+        <h4>
+          <span class="lang-cn">企业版</span>
+          <span class="lang-en">Enterprise</span>
+        </h4>
+        <p class="lang-cn" style="color:var(--text-dim);font-size:.85rem;">无限项目</p>
+        <p class="lang-en" style="color:var(--text-dim);font-size:.85rem;">Unlimited Projects</p>
+        <div class="price">
+          <span class="lang-cn">联系咨询</span>
+          <span class="lang-en">Contact Us</span>
+        </div>
+        <p class="price-sub">
+          <span class="lang-cn">年度订阅</span>
+          <span class="lang-en">Annual subscription</span>
+        </p>
+        <ul>
+          <li>
+            <span class="lang-cn">无限商用许可</span>
+            <span class="lang-en">Unlimited commercial use</span>
+          </li>
+          <li>
+            <span class="lang-cn">定制功能开发</span>
+            <span class="lang-en">Custom development</span>
+          </li>
+          <li>
+            <span class="lang-cn">专属技术支持</span>
+            <span class="lang-en">Dedicated support</span>
+          </li>
+          <li>
+            <span class="lang-cn">SLA 保障</span>
+            <span class="lang-en">SLA guarantee</span>
+          </li>
+        </ul>
+        <a href="https://github.com/Lozzi1910" target="_blank" rel="noopener" class="btn btn-green">
+          <span class="lang-cn">联系我们 →</span>
+          <span class="lang-en">Contact Us →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────── SPONSOR ──────── -->
+<section class="sponsor">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="lang-cn">支持项目</span>
+      <span class="lang-en">Support the Projects</span>
+    </h2>
+    <p class="section-sub">
+      <span class="lang-cn">如果你觉得这些工具有用，欢迎赞助支持开源开发</span>
+      <span class="lang-en">If you find these tools useful, consider sponsoring open-source development</span>
+    </p>
+    <div class="sponsor-logos">
+      <a href="https://github.com/sponsors/Lozzi1910" target="_blank" rel="noopener">
+        <span class="sponsor-icon">❤️</span>
+        GitHub Sponsors
+      </a>
+      <a href="https://afdian.com/a/lozzi1910" target="_blank" rel="noopener">
+        <span class="sponsor-icon">🥟</span>
+        <span class="lang-cn">爱发电</span>
+        <span class="lang-en">Aifadian</span>
+      </a>
+      <a href="https://ko-fi.com/lozzi1910" target="_blank" rel="noopener">
+        <span class="sponsor-icon">☕</span>
+        Ko-fi
+      </a>
+    </div>
+    <p style="color:var(--text-dim);font-size:.85rem;margin-top:20px;">
+      <span class="lang-cn">每一份赞助都能让项目变得更好 ❤️</span>
+      <span class="lang-en">Every sponsorship makes these projects better ❤️</span>
+    </p>
+  </div>
+</section>
+
+<!-- ──────── FOOTER ──────── -->
+<footer>
+  <div class="container">
+    <p>
+      <span class="lang-cn">以 AGPL-3.0 协议开源</span>
+      <span class="lang-en">Open source under the AGPL-3.0 license</span>
+    </p>
+    <p style="margin-top:4px;">
+      <a href="https://github.com/Lozzi1910" target="_blank" rel="noopener">@Lozzi1910</a>
+      <span style="margin:0 8px;color:var(--border);">·</span>
+      <a href="https://github.com/Lozzi1910/Douyin-mcp" target="_blank" rel="noopener">Douyin-mcp</a>
+      <span style="margin:0 8px;color:var(--border);">·</span>
+      <a href="https://github.com/Lozzi1910/WeChat-mcp" target="_blank" rel="noopener">WeChat-mcp</a>
+    </p>
+  </div>
+</footer>
+
+<!-- ──────── LANGUAGE TOGGLE SCRIPT ──────── -->
+<script>
+(function() {
+  const btns = document.querySelectorAll('[data-lang]');
+  const body = document.body;
+
+  function setLang(lang) {
+    body.className = 'lang-' + lang;
+    btns.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    try { localStorage.setItem('mcp-lang', lang); } catch(e) {}
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang));
+  });
+
+  // Restore previous preference
+  try {
+    const saved = localStorage.getItem('mcp-lang');
+    if (saved && ['cn','en','both'].includes(saved)) setLang(saved);
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
